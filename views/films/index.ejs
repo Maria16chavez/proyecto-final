@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Sakila Films</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <%- include('../partials/header') %>
+    <%- include('../partials/nav', { currentPage: 'films' }) %>
+
+    <div class="container">
+        <div class="filters">
+            <div class="search-box">
+                <form action="/films" method="GET">
+                    <input type="text" name="search" placeholder="Buscar películas..." value="<%= search %>">
+                    <button type="submit" class="btn mt-1" style="width: 100%">Buscar</button>
+                </form>
+            </div>
+            
+            <div class="category-filter">
+                <form action="/films" method="GET">
+                    <select name="category" onchange="this.form.submit()">
+                        <option value="">Todas las categorías</option>
+                        <% categories.forEach(function(cat) { %>
+                            <option value="<%= cat.name %>" 
+                                <%= selectedCategory === cat.name ? 'selected' : '' %>>
+                                <%= cat.name %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </form>
+            </div>
+            
+            <div class="total-films">
+                <strong><%= films.length %></strong> películas encontradas
+            </div>
+        </div>
+
+        <% if (films.length === 0) { %>
+            <div class="alert alert-warning">
+                <p>No se encontraron películas con los filtros aplicados.</p>
+                <a href="/films" class="btn">Ver todas las películas</a>
+            </div>
+        <% } else { %>
+            <div class="films-grid">
+                <% films.forEach(function(film) { %>
+                    <div class="film-card">
+                        <div class="film-card-content">
+                            <h3><%= film.title %></h3>
+                            <% if (film.category) { %>
+                                <span class="category"><%= film.category %></span>
+                            <% } %>
+                            
+                            <p class="rating">⭐ <%= film.rating || 'NR' %></p>
+                            <p class="price">💰 $<%= film.rental_rate %></p>
+                            <p class="year">📅 <%= film.release_year %></p>
+                            
+                            <p class="description"><%= film.description ? film.description.substring(0, 100) + '...' : 'Sin descripción' %></p>
+                            
+                            <div class="actions mt-2">
+                                <a href="/films/<%= film.film_id %>" class="btn btn-primary">Ver detalles</a>
+                                
+                                <% if (user) { %>
+                                    <button class="favorite-btn" 
+                                            data-film-id="<%= film.film_id %>"
+                                            data-is-favorite="<%= film.isFavorite || false %>"
+                                            onclick="toggleFavorite(this)">
+                                        <%= film.isFavorite ? '❤️' : '🤍' %>
+                                    </button>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+
+            <% if (totalPages > 1) { %>
+                <div class="pagination">
+                    <% if (currentPage > 1) { %>
+                        <a href="/films?page=<%= currentPage - 1 %>&search=<%= search %>&category=<%= selectedCategory %>">&laquo; Anterior</a>
+                    <% } %>
+                    
+                    <% for (let i = 1; i <= totalPages; i++) { %>
+                        <% if (i === currentPage) { %>
+                            <span class="active"><%= i %></span>
+                        <% } else { %>
+                            <a href="/films?page=<%= i %>&search=<%= search %>&category=<%= selectedCategory %>"><%= i %></a>
+                        <% } %>
+                    <% } %>
+                    
+                    <% if (currentPage < totalPages) { %>
+                        <a href="/films?page=<%= currentPage + 1 %>&search=<%= search %>&category=<%= selectedCategory %>">Siguiente &raquo;</a>
+                    <% } %>
+                </div>
+            <% } %>
+        <% } %>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+        async function toggleFavorite(button) {
+            const filmId = button.getAttribute('data-film-id');
+            const isFavorite = button.getAttribute('data-is-favorite') === 'true';
+            
+            try {
+                const endpoint = isFavorite ? 
+                    `/favorites/remove/${filmId}` : 
+                    `/favorites/add/${filmId}`;
+                
+                const method = isFavorite ? 'DELETE' : 'POST';
+                
+                const response = await fetch(endpoint, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Actualizar el botón sin recargar toda la página
+                    button.setAttribute('data-is-favorite', !isFavorite);
+                    button.innerHTML = !isFavorite ? '❤️' : '🤍';
+                    // Opcional: Mostrar mensaje de éxito
+                    alert(result.message);
+                } else {
+                    if (result.message.includes('iniciar sesión')) {
+                        window.location.href = '/login';
+                    } else {
+                        alert(result.message);
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al actualizar favoritos');
+            }
+        }
+    </script>
+</body>
+</html>

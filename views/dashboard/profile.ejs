@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %> - Sakila Films</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <%- include('../partials/header') %> <%- include('../partials/nav', {
+    currentPage: 'dashboard' }) %>
+
+    <div class="container">
+      <a href="/dashboard" class="btn mb-3">&larr; Volver al Dashboard</a>
+
+      <h2>Mi Perfil</h2>
+
+      <% if (success) { %>
+      <div class="alert alert-success">¡Perfil actualizado correctamente!</div>
+      <% } %> <% if (errors && errors.length > 0) { %>
+      <div class="alert alert-danger">
+        <ul>
+          <% errors.forEach(function(error) { %>
+          <li><%= error %></li>
+          <% }) %>
+        </ul>
+      </div>
+      <% } %>
+
+      <form action="/dashboard/profile" method="POST" class="auth-form">
+        <div class="form-group">
+          <label for="nombre">Nombre completo:</label>
+          <input
+            type="text"
+            id="nombre"
+            name="nombre"
+            value="<%= user.nombre %>"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Correo electrónico:</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            value="<%= user.email %>"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="currentPassword"
+            >Contraseña actual (para cambios futuros):</label
+          >
+          <input
+            type="password"
+            id="currentPassword"
+            name="currentPassword"
+            disabled
+          />
+          <small
+            >La funcionalidad de cambio de contraseña estará disponible
+            pronto.</small
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Miembro desde:</label>
+          <p>
+            <strong
+              ><%= new Date(user.fecha_registro).toLocaleDateString() %></strong
+            >
+          </p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          Actualizar Perfil
+        </button>
+      </form>
+
+      <div
+        class="danger-zone mt-4"
+        style="border-top: 2px solid #e74c3c; padding-top: 1rem"
+      >
+        <h3 style="color: #e74c3c">Zona de peligro</h3>
+        <p>Acciones que no se pueden deshacer.</p>
+
+        <button class="btn btn-danger" onclick="confirmDelete()">
+          🗑️ Eliminar mi cuenta
+        </button>
+      </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+      function confirmDelete() {
+        if (
+          confirm(
+            "⚠️ ¿Estás seguro de eliminar tu cuenta?\n\nEsta acción eliminará todos tus datos y favoritos, y no se puede deshacer."
+          )
+        ) {
+          alert(
+            "La funcionalidad de eliminación de cuenta estará disponible pronto."
+          );
+          // En una versión futura, aquí iría la llamada AJAX para eliminar la cuenta
+        }
+      }
+    </script>
+  </body>
+</html>

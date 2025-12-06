@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %> - Sakila Films</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <%- include('../partials/header') %>
+
+    <nav class="nav">
+      <a href="/">Inicio</a>
+      <a href="/login" class="active">Iniciar Sesión</a>
+      <a href="/register">Registrarse</a>
+    </nav>
+
+    <div class="container">
+      <h2>Iniciar Sesión</h2>
+
+      <% if (errors && errors.length > 0) { %>
+      <div class="alert alert-danger">
+        <ul>
+          <% errors.forEach(function(error) { %>
+          <li><%= error %></li>
+          <% }) %>
+        </ul>
+      </div>
+      <% } %>
+
+      <form action="/auth/login" method="POST" class="auth-form">
+        <div class="form-group">
+          <label for="email">Correo electrónico:</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            value="<%= oldData.email || '' %>"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Contraseña:</label>
+          <input type="password" id="password" name="password" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          Iniciar Sesión
+        </button>
+
+        <div class="text-center mt-3">
+          <p>¿No tienes una cuenta? <a href="/register">Regístrate aquí</a></p>
+        </div>
+      </form>
+    </div>
+
+    <%- include('../partials/footer') %>
+  </body>
+</html>

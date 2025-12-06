@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div class="header">
+      <h1><%= title %></h1>
+      <p><%= message %></p>
+    </div>
+
+    <div class="nav">
+      <a href="/">Inicio</a>
+      <a href="/films">Películas</a>
+      <% if (user) { %>
+      <a href="/dashboard">Mi Cuenta</a>
+      <a href="/logout">Cerrar Sesión</a>
+      <% } else { %>
+      <a href="/login">Iniciar Sesión</a>
+      <a href="/register">Registrarse</a>
+      <% } %>
+    </div>
+
+    <div class="status">
+      <h3>Estado del Sistema</h3>
+      <p>
+        <strong>Usuario:</strong> <%= user ? user.nombre : 'No autenticado' %>
+      </p>
+      <p><strong>Base de datos:</strong> Conectada ✅</p>
+    </div>
+
+    <div class="progress">
+      <h2>Próximos pasos:</h2>
+      <ul>
+        <li>✅ Servidor Express configurado</li>
+        <li>✅ Base de datos conectada</li>
+        <li>✅ Motor de vistas EJS funcionando</li>
+        <li>✅ Sistema de sesiones activo</li>
+        <li>🔲 Modelos de datos</li>
+        <li>🔲 Sistema de autenticación</li>
+        <li>🔲 CRUD de películas</li>
+      </ul>
+    </div>
+  </body>
+</html>

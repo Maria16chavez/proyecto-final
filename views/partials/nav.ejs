@@ -1,0 +1,14 @@
+<nav class="nav">
+    <a href="/" <% if (currentPage === 'home') { %>class="active"<% } %>>Inicio</a>
+    <a href="/films" <% if (currentPage === 'films') { %>class="active"<% } %>>Películas</a>
+    
+    <% if (user) { %>
+        <a href="/favorites" <% if (currentPage === 'favorites') { %>class="active"<% } %>>Mis Favoritos</a>
+        <a href="/dashboard" <% if (currentPage === 'dashboard') { %>class="active"<% } %>>Mi Cuenta</a>
+        <a href="/logout">Cerrar Sesión</a>
+    <% } else { %>
+        <a href="/login" <% if (currentPage === 'login') { %>class="active"<% } %>>Iniciar Sesión</a>
+        <a href="/register" <% if (currentPage === 'register') { %>class="active"<% } %>>Registrarse</a>
+    <% } %>
+</nav>
+<% //modificado paso 17 %>

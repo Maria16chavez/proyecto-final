@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %> - Sakila Films</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <%- include('../partials/header') %> <%- include('../partials/nav', {
+    currentPage: 'favorites' }) %>
+
+    <div class="container">
+      <h2>Mis Películas Favoritas</h2>
+
+      <div class="dashboard-stats mb-4">
+        <div class="stat-card">
+          <h3>Películas favoritas</h3>
+          <div class="number"><%= totalFavorites %></div>
+        </div>
+      </div>
+
+      <% if (favorites.length === 0) { %>
+      <div class="alert alert-warning">
+        <p>No tienes películas favoritas todavía.</p>
+        <a href="/films" class="btn">Explorar películas</a>
+      </div>
+      <% } else { %>
+      <div class="films-grid">
+        <% favorites.forEach(function(film) { %>
+        <div class="film-card">
+          <div class="film-card-content">
+            <h3><%= film.title %></h3>
+            <p class="rating">⭐ <%= film.rating || 'NR' %></p>
+            <p class="price">💰 $<%= film.rental_rate %></p>
+            <p class="year">📅 <%= film.release_year %></p>
+            <p class="added-date">
+              <small
+                >Agregado: <%= new Date(film.added_date).toLocaleDateString()
+                %></small
+              >
+            </p>
+
+            <p class="description">
+              <%= film.description ? film.description.substring(0, 100) + '...'
+              : 'Sin descripción' %>
+            </p>
+
+            <div class="actions mt-2">
+              <a href="/films/<%= film.film_id %>" class="btn btn-primary"
+                >Ver detalles</a
+              >
+              <button
+                class="btn btn-danger remove-favorite"
+                data-film-id="<%= film.film_id %>"
+              >
+                Eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+      <% } %>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+      // Función para eliminar de favoritos
+      async function removeFavorite(filmId) {
+        if (!confirm("¿Estás seguro de eliminar esta película de favoritos?")) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`/favorites/remove/${filmId}`, {
+            method: "DELETE",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            window.location.reload();
+          } else {
+            alert(result.message);
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          alert("Error al eliminar de favoritos");
+        }
+      }
+
+      // Event listener cuando el DOM esté listo
+      document.addEventListener("DOMContentLoaded", function () {
+        // Para botones de eliminar favoritos
+        document.querySelectorAll(".remove-favorite").forEach((button) => {
+          button.addEventListener("click", function () {
+            const filmId = this.getAttribute("data-film-id");
+            removeFavorite(filmId);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

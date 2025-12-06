@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %> - Sakila Films</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <%- include('../partials/header') %> <%- include('../partials/nav', {
+    currentPage: 'films' }) %>
+
+    <div class="container">
+      <a href="/films" class="btn mb-3">&larr; Volver al catálogo</a>
+
+      <div class="film-detail">
+        <div class="film-poster">
+          <div
+            style="
+              background: #eee;
+              padding: 2rem;
+              border-radius: 10px;
+              margin-bottom: 1rem;
+            "
+          >
+            🎬
+          </div>
+          <h2><%= film.title %></h2>
+
+          <% if (user) { %>
+          <button
+            class="favorite-btn mt-2"
+            data-film-id="<%= film.film_id %>"
+            data-is-favorite="<%= isFavorite %>"
+            onclick="handleFavoriteClick(this)"
+          >
+            <%= isFavorite ? '❤️ Eliminar de favoritos' : '🤍 Agregar a
+            favoritos' %>
+          </button>
+          <% } else { %>
+          <p class="mt-2">
+            <a href="/login">Inicia sesión</a> para agregar a favoritos
+          </p>
+          <% } %>
+        </div>
+
+        <div class="film-info">
+          <div class="meta">
+            <span><strong>Año:</strong> <%= film.release_year %></span>
+            <span><strong>Duración:</strong> <%= film.length %> min</span>
+            <span><strong>Clasificación:</strong> <%= film.rating %></span>
+            <span
+              ><strong>Precio alquiler:</strong> $<%= film.rental_rate %></span
+            >
+          </div>
+
+          <% if (film.category) { %>
+          <p>
+            <strong>Categoría:</strong>
+            <span class="category"><%= film.category %></span>
+          </p>
+          <% } %> <% if (film.language) { %>
+          <p><strong>Idioma:</strong> <%= film.language %></p>
+          <% } %>
+
+          <div class="description mt-2">
+            <h3>Sinopsis</h3>
+            <p><%= film.description %></p>
+          </div>
+
+          <% if (film.special_features) { %>
+          <div class="features mt-2">
+            <h3>Características especiales</h3>
+            <ul>
+              <% const features = film.special_features.split(','); %> <%
+              features.forEach(function(feature) { %>
+              <li><%= feature.trim() %></li>
+              <% }) %>
+            </ul>
+          </div>
+          <% } %> <% if (film.actors) { %>
+          <div class="actors mt-2">
+            <h3>Actores principales</h3>
+            <p><%= film.actors %></p>
+          </div>
+          <% } %>
+
+          <div class="mt-3">
+            <p><strong>ID de inventario:</strong> <%= film.film_id %></p>
+            <p>
+              <strong>Costo de reemplazo:</strong> $<%= film.replacement_cost %>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+      function handleFavoriteClick(button) {
+        const filmId = button.getAttribute("data-film-id");
+        const isFavorite = button.getAttribute("data-is-favorite") === "true";
+        toggleFavorite(filmId, isFavorite);
+      }
+    </script>
+  </body>
+</html>
