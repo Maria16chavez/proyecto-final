@@ -11,17 +11,22 @@ const filmController = {
       const search = req.query.search || "";
       const category = req.query.category || "";
 
+      console.log("🔍 Filtros aplicados:", { search, category, page, limit }); // Para debug
+
       let films, total;
 
       if (search) {
-        films = await Film.searchByTitle(search, limit);
-        total = films.length;
+        films = await Film.searchByTitle(search, limit, offset);
+        total = await Film.countBySearch(search);
+        console.log(`🔍 Búsqueda: "${search}" - Encontrados: ${total}`);
       } else if (category) {
-        films = await Film.getByCategory(category, limit);
-        total = films.length;
+        films = await Film.getByCategory(category, limit, offset);
+        total = await Film.countByCategory(category);
+        console.log(`🎬 Categoría: "${category}" - Total: ${total}`);
       } else {
         films = await Film.getAll(limit, offset);
         total = await Film.count();
+        console.log(`📊 Todas las películas - Total: ${total}`);
       }
 
       const categories = await Film.getCategories();
@@ -43,6 +48,7 @@ const filmController = {
         categories,
         currentPage: page,
         totalPages,
+        totalFilms: total, // Enviar total real
         search,
         selectedCategory: category,
         user: req.session.user,
@@ -94,6 +100,7 @@ const filmController = {
     try {
       const searchTerm = req.query.q;
       const films = await Film.searchByTitle(searchTerm, 20);
+      const total = await Film.countBySearch(searchTerm); // Añadir
 
       res.json({
         success: true,

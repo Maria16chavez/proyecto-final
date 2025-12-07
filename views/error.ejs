@@ -7,7 +7,9 @@
     <link rel="stylesheet" href="/css/styles.css" />
   </head>
   <body>
-    <%- include('partials/header') %> <%- include('partials/nav') %>
+    <%- include('partials/header') %> <%- include('partials/nav', { currentPage:
+    'error' }) %>
+    <!-- Añadir currentPage -->
 
     <div class="error-container">
       <h2><%= title %></h2>

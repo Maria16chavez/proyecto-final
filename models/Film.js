@@ -48,7 +48,11 @@ class Film {
   }
 
   // Buscar películas por título
-  static async searchByTitle(searchTerm, limit = 20) {
+  static async searchByTitle(searchTerm, limit = 12, offset = 0) {
+    console.log(
+      `🔍 Búsqueda: "${searchTerm}", límite: ${limit}, offset: ${offset}`
+    );
+
     const [rows] = await pool.execute(
       `SELECT 
                 f.film_id,
@@ -63,14 +67,20 @@ class Film {
             LEFT JOIN category c ON fc.category_id = c.category_id
             WHERE f.title LIKE ?
             ORDER BY f.title
-            LIMIT ?`,
-      [`%${searchTerm}%`, limit]
+            LIMIT ? OFFSET ?`,
+      [`%${searchTerm}%`, limit, offset]
     );
+
+    console.log(`✅ Encontradas ${rows.length} películas para "${searchTerm}"`);
     return rows;
   }
 
-  // Obtener películas por categoría
-  static async getByCategory(categoryName, limit = 20) {
+  // Obtener películas por categoría - CORREGIDO (sin comentarios SQL)
+  static async getByCategory(categoryName, limit = 12, offset = 0) {
+    console.log(
+      `🎬 Filtro por categoría: "${categoryName}", límite: ${limit}, offset: ${offset}`
+    );
+
     const [rows] = await pool.execute(
       `SELECT 
                 f.film_id,
@@ -78,14 +88,19 @@ class Film {
                 f.description,
                 f.release_year,
                 f.rental_rate,
-                f.rating
+                f.rating,
+                c.name as category
             FROM film f
             JOIN film_category fc ON f.film_id = fc.film_id
             JOIN category c ON fc.category_id = c.category_id
             WHERE c.name = ?
             ORDER BY f.title
-            LIMIT ?`,
-      [categoryName, limit]
+            LIMIT ? OFFSET ?`,
+      [categoryName, limit, offset]
+    );
+
+    console.log(
+      `✅ Encontradas ${rows.length} películas en categoría "${categoryName}"`
     );
     return rows;
   }
@@ -117,6 +132,28 @@ class Film {
       [limit]
     );
     return rows;
+  }
+
+  // Contar películas por búsqueda
+  static async countBySearch(searchTerm) {
+    const [rows] = await pool.execute(
+      "SELECT COUNT(*) as total FROM film WHERE title LIKE ?",
+      [`%${searchTerm}%`]
+    );
+    return rows[0].total;
+  }
+
+  // Contar películas por categoría
+  static async countByCategory(categoryName) {
+    const [rows] = await pool.execute(
+      `SELECT COUNT(*) as total 
+         FROM film f
+         JOIN film_category fc ON f.film_id = fc.film_id
+         JOIN category c ON fc.category_id = c.category_id
+         WHERE c.name = ?`,
+      [categoryName]
+    );
+    return rows[0].total;
   }
 
   // Contar total de películas
