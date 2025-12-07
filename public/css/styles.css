@@ -406,235 +406,370 @@ body {
 
 /* Panel de administración */
 .admin-header {
-    background: linear-gradient(135deg, #2c3e50, #34495e);
-    color: white;
-    padding: 1.5rem;
-    border-radius: 10px;
-    margin-bottom: 2rem;
+  background: linear-gradient(135deg, #2c3e50, #34495e);
+  color: white;
+  padding: 1.5rem;
+  border-radius: 10px;
+  margin-bottom: 2rem;
 }
 
 .admin-stats {
-    margin-bottom: 2rem;
+  margin-bottom: 2rem;
 }
 
 .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem;
-    margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
 }
 
 .stat-card {
-    background: white;
-    padding: 1.5rem;
-    border-radius: 8px;
-    text-align: center;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    border-top: 4px solid #3498db;
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-top: 4px solid #3498db;
 }
 
 .stat-card h4 {
-    color: #7f8c8d;
-    margin-bottom: 0.5rem;
-    font-size: 0.9rem;
+  color: #7f8c8d;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
 }
 
 .stat-number {
-    font-size: 2rem;
-    font-weight: bold;
-    color: #2c3e50;
+  font-size: 2rem;
+  font-weight: bold;
+  color: #2c3e50;
 }
 
 /* Tabla de usuarios */
 .users-table {
-    background: white;
-    padding: 1.5rem;
-    border-radius: 10px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  background: white;
+  padding: 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 1rem 0;
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
 }
 
 .table th {
-    background: #f8f9fa;
-    padding: 1rem;
-    text-align: left;
-    font-weight: 600;
-    color: #2c3e50;
-    border-bottom: 2px solid #dee2e6;
+  background: #f8f9fa;
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: #2c3e50;
+  border-bottom: 2px solid #dee2e6;
 }
 
 .table td {
-    padding: 1rem;
-    border-bottom: 1px solid #dee2e6;
-    vertical-align: middle;
+  padding: 1rem;
+  border-bottom: 1px solid #dee2e6;
+  vertical-align: middle;
 }
 
 .table tr:hover {
-    background: #f8f9fa;
+  background: #f8f9fa;
 }
 
 /* Badges */
 .status-badge {
-    display: inline-block;
-    padding: 0.25rem 0.75rem;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 600;
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .status-badge.active {
-    background: #d4edda;
-    color: #155724;
+  background: #d4edda;
+  color: #155724;
 }
 
 .status-badge.inactive {
-    background: #f8d7da;
-    color: #721c24;
+  background: #f8d7da;
+  color: #721c24;
 }
 
 .role-badge {
-    display: inline-block;
-    padding: 0.25rem 0.75rem;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 600;
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .role-badge.admin {
-    background: #cce5ff;
-    color: #004085;
+  background: #cce5ff;
+  color: #004085;
 }
 
 .role-badge.usuario {
-    background: #e2e3e5;
-    color: #383d41;
+  background: #e2e3e5;
+  color: #383d41;
 }
 
 /* Acciones en tabla */
 .actions {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .actions .btn-sm {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.8rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
 }
 
 .btn-warning {
-    background: #ffc107;
-    color: #212529;
+  background: #ffc107;
+  color: #212529;
 }
 
 .btn-warning:hover {
-    background: #e0a800;
+  background: #e0a800;
 }
 
 .btn-info {
-    background: #17a2b8;
-    color: white;
+  background: #17a2b8;
+  color: white;
 }
 
 .btn-info:hover {
-    background: #138496;
+  background: #138496;
 }
 
 /* Perfil de usuario */
 .user-profile-card {
-    background: white;
-    padding: 2rem;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  background: white;
+  padding: 2rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .profile-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 2px solid #f8f9fa;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #f8f9fa;
 }
 
 .profile-badges {
-    display: flex;
-    gap: 0.5rem;
+  display: flex;
+  gap: 0.5rem;
 }
 
 .profile-info {
-    margin-bottom: 2rem;
+  margin-bottom: 2rem;
 }
 
 .info-item {
-    padding: 0.5rem 0;
-    border-bottom: 1px solid #f8f9fa;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f8f9fa;
 }
 
 .info-item strong {
-    display: inline-block;
-    width: 150px;
-    color: #7f8c8d;
+  display: inline-block;
+  width: 150px;
+  color: #7f8c8d;
 }
 
 .time-ago {
-    background: #e9ecef;
-    padding: 0.25rem 0.5rem;
-    border-radius: 3px;
-    font-size: 0.9rem;
+  background: #e9ecef;
+  padding: 0.25rem 0.5rem;
+  border-radius: 3px;
+  font-size: 0.9rem;
 }
 
 .profile-actions {
-    padding: 1.5rem;
-    background: #f8f9fa;
-    border-radius: 8px;
-    margin-top: 2rem;
+  padding: 1.5rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin-top: 2rem;
 }
 
 .action-buttons {
-    display: flex;
-    gap: 1rem;
-    margin-top: 1rem;
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
 }
 
 /* Formulario de búsqueda admin */
 .search-form {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .search-form input {
-    flex: 1;
-    padding: 0.75rem;
-    border: 2px solid #ddd;
-    border-radius: 5px;
+  flex: 1;
+  padding: 0.75rem;
+  border: 2px solid #ddd;
+  border-radius: 5px;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-    .table {
-        display: block;
-        overflow-x: auto;
-    }
-    
-    .actions {
-        flex-direction: column;
-    }
-    
-    .action-buttons {
-        flex-direction: column;
-    }
-    
-    .info-item strong {
-        display: block;
-        width: auto;
-        margin-bottom: 0.25rem;
-    }
+  .table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+  }
+
+  .info-item strong {
+    display: block;
+    width: auto;
+    margin-bottom: 0.25rem;
+  }
 }
 /*paso 20*/
+/* ===== MEJORAS PARA PAGINACIÓN ===== */
+
+/* Contenedor de paginación */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 2.5rem 0 1rem 0;
+  flex-wrap: wrap;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 10px;
+  border: 1px solid #e9ecef;
+}
+
+/* Elementos de paginación */
+.pagination a,
+.pagination span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid #dee2e6;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #495057;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+  background: white;
+}
+
+/* Estados hover */
+.pagination a:hover:not(.active) {
+  background: #3498db;
+  color: white;
+  border-color: #3498db;
+  transform: translateY(-2px);
+  box-shadow: 0 3px 8px rgba(52, 152, 219, 0.3);
+}
+
+/* Página activa */
+.pagination .active {
+  background: #2c3e50;
+  color: white;
+  border-color: #2c3e50;
+  font-weight: 600;
+  cursor: default;
+}
+
+/* Flechas de navegación (primera/última/anterior/siguiente) */
+.pagination a:first-child,
+.pagination a:nth-child(2),
+.pagination a:nth-last-child(2),
+.pagination a:last-child {
+  font-weight: bold;
+  font-size: 1.1rem;
+  min-width: 45px;
+}
+
+/* Información de paginación */
+.pagination-info {
+  text-align: center;
+  color: #6c757d;
+  font-size: 0.9rem;
+  margin: 0.5rem 0 1.5rem 0;
+  padding: 0.75rem;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border-left: 4px solid #3498db;
+}
+
+.pagination-info strong {
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+/* Separador opcional para cuando hay muchos números */
+.pagination .page-numbers {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0 0.5rem;
+}
+
+/* Efectos responsivos */
+@media (max-width: 768px) {
+  .pagination {
+    gap: 0.25rem;
+    padding: 0.75rem;
+  }
+
+  .pagination a,
+  .pagination span {
+    min-width: 36px;
+    height: 36px;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.85rem;
+  }
+
+  .pagination a:first-child,
+  .pagination a:nth-child(2),
+  .pagination a:nth-last-child(2),
+  .pagination a:last-child {
+    min-width: 40px;
+    font-size: 1rem;
+  }
+
+  .pagination-info {
+    font-size: 0.85rem;
+    padding: 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .pagination {
+    gap: 0.125rem;
+  }
+
+  .pagination a,
+  .pagination span {
+    min-width: 32px;
+    height: 32px;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  /* En móviles muy pequeños, ocultar primera/última */
+  .pagination a:first-child,
+  .pagination a:last-child {
+    display: none;
+  }
+}

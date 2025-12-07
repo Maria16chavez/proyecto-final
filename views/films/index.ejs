@@ -79,21 +79,82 @@
 
             <% if (totalPages > 1) { %>
                 <div class="pagination">
+                    <!-- Primera página -->
                     <% if (currentPage > 1) { %>
-                        <a href="/films?page=<%= currentPage - 1 %>&search=<%= search %>&category=<%= selectedCategory %>">&laquo; Anterior</a>
+                        <% 
+                            let firstParams = new URLSearchParams();
+                            if (search && search.trim() !== '') firstParams.append('search', search);
+                            if (selectedCategory && selectedCategory.trim() !== '') firstParams.append('category', selectedCategory);
+                            // Página 1 no necesita parámetro 'page'
+                            const firstUrl = firstParams.toString() ? `/films?${firstParams.toString()}` : '/films';
+                        %>
+                        <a href="<%= firstUrl %>" title="Primera página">&laquo;&laquo;</a>
+                        
+                        <!-- Página anterior -->
+                        <% 
+                            let prevParams = new URLSearchParams();
+                            if (search && search.trim() !== '') prevParams.append('search', search);
+                            if (selectedCategory && selectedCategory.trim() !== '') prevParams.append('category', selectedCategory);
+                            prevParams.append('page', currentPage - 1);
+                            const prevUrl = `/films?${prevParams.toString()}`;
+                        %>
+                        <a href="<%= prevUrl %>" title="Página anterior">&laquo;</a>
                     <% } %>
                     
-                    <% for (let i = 1; i <= totalPages; i++) { %>
+                    <!-- Números de página (mostrar máximo 5) -->
+                    <% 
+                        let startPage = Math.max(1, currentPage - 2);
+                        let endPage = Math.min(totalPages, startPage + 4);
+                        
+                        // Ajustar si estamos cerca del final
+                        if (endPage - startPage < 4) {
+                            startPage = Math.max(1, endPage - 4);
+                        }
+                    %>
+                    
+                    <% for (let i = startPage; i <= endPage; i++) { %>
+                        <% 
+                            let pageParams = new URLSearchParams();
+                            if (search && search.trim() !== '') pageParams.append('search', search);
+                            if (selectedCategory && selectedCategory.trim() !== '') pageParams.append('category', selectedCategory);
+                            if (i > 1) pageParams.append('page', i);
+                            
+                            const pageUrl = pageParams.toString() ? `/films?${pageParams.toString()}` : '/films';
+                        %>
+                        
                         <% if (i === currentPage) { %>
-                            <span class="active"><%= i %></span>
+                            <span class="active" title="Página actual"><%= i %></span>
                         <% } else { %>
-                            <a href="/films?page=<%= i %>&search=<%= search %>&category=<%= selectedCategory %>"><%= i %></a>
+                            <a href="<%= pageUrl %>" title="Página <%= i %>"><%= i %></a>
                         <% } %>
                     <% } %>
                     
+                    <!-- Página siguiente y última -->
                     <% if (currentPage < totalPages) { %>
-                        <a href="/films?page=<%= currentPage + 1 %>&search=<%= search %>&category=<%= selectedCategory %>">Siguiente &raquo;</a>
+                        <% 
+                            let nextParams = new URLSearchParams();
+                            if (search && search.trim() !== '') nextParams.append('search', search);
+                            if (selectedCategory && selectedCategory.trim() !== '') nextParams.append('category', selectedCategory);
+                            nextParams.append('page', currentPage + 1);
+                            const nextUrl = `/films?${nextParams.toString()}`;
+                        %>
+                        <a href="<%= nextUrl %>" title="Página siguiente">&raquo;</a>
+                        
+                        <% 
+                            let lastParams = new URLSearchParams();
+                            if (search && search.trim() !== '') lastParams.append('search', search);
+                            if (selectedCategory && selectedCategory.trim() !== '') lastParams.append('category', selectedCategory);
+                            lastParams.append('page', totalPages);
+                            const lastUrl = `/films?${lastParams.toString()}`;
+                        %>
+                        <a href="<%= lastUrl %>" title="Última página">&raquo;&raquo;</a>
                     <% } %>
+                </div>
+                
+                <!-- Información de página -->
+                <div class="pagination-info">
+                    Página <strong><%= currentPage %></strong> de <strong><%= totalPages %></strong> 
+                    | Mostrando <strong><%= films.length %></strong> de <strong><%= totalFilms %></strong> películas
                 </div>
             <% } %>
         <% } %>
