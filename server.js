@@ -45,6 +45,8 @@ const authRoutes = require('./routes/authRoutes');
 const filmRoutes = require('./routes/filmRoutes');
 const favoriteRoutes = require('./routes/favoriteRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
+// Importar rutas (después de las otras importaciones)
+const adminRoutes = require('./routes/adminRoutes');
 
 // Usar rutas
 app.use('/', mainRoutes);
@@ -52,6 +54,8 @@ app.use('/auth', authRoutes);
 app.use('/films', filmRoutes);
 app.use('/favorites', favoriteRoutes);
 app.use('/dashboard', dashboardRoutes);
+// Usar rutas (después de las otras rutas)
+app.use('/admin', adminRoutes);
 
 // Configurar alias para rutas de auth (para mantener URLs amigables)
 app.get('/register', (req, res) => res.redirect('/auth/register'));

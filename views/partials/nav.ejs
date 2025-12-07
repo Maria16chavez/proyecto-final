@@ -10,5 +10,8 @@
         <a href="/login" <% if (currentPage === 'login') { %>class="active"<% } %>>Iniciar Sesión</a>
         <a href="/register" <% if (currentPage === 'register') { %>class="active"<% } %>>Registrarse</a>
     <% } %>
+    <% if (user && user.rol === 'admin') { %>
+    <a href="/admin" <% if (currentPage === 'admin') { %>class="active"<% } %>>Admin</a>
+<% } %>
 </nav>
 <% //modificado paso 17 %>

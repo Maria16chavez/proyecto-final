@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %> - Sakila Films</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <%- include('../partials/header') %> <%- include('../partials/nav', {
+    currentPage: 'admin' }) %>
+
+    <div class="container">
+      <a href="/admin" class="btn mb-3">&larr; Volver al panel</a>
+
+      <div class="user-profile-card">
+        <div class="profile-header">
+          <h2><%= user.nombre %></h2>
+          <div class="profile-badges">
+            <span
+              class="status-badge <%= user.activo ? 'active' : 'inactive' %>"
+            >
+              <%= user.activo ? 'Activo' : 'Inactivo' %>
+            </span>
+            <span class="role-badge <%= user.rol %>"> <%= user.rol %> </span>
+          </div>
+        </div>
+
+        <div class="profile-info">
+          <div class="info-item"><strong>ID:</strong> <%= user.user_id %></div>
+          <div class="info-item"><strong>Email:</strong> <%= user.email %></div>
+          <div class="info-item">
+            <strong>Registrado:</strong> <%= new
+            Date(user.fecha_registro).toLocaleString() %>
+          </div>
+          <div class="info-item">
+            <strong>Miembro desde:</strong>
+            <span class="time-ago">
+              <% const diff = Date.now() - new Date(user.fecha_registro); const
+              days = Math.floor(diff / (1000 * 60 * 60 * 24)); const months =
+              Math.floor(days / 30); if (months > 0) { %>Hace <%= months %>
+              mes<%= months !== 1 ? 'es' : '' %><% } else if (days > 0) { %>Hace
+              <%= days %> día<%= days !== 1 ? 's' : '' %><% } else { %>Hoy<% }
+              %>
+            </span>
+          </div>
+        </div>
+
+        <% if (user.user_id !== currentUser.id) { %>
+        <div class="profile-actions">
+          <h4>Acciones de Administración</h4>
+          <div class="action-buttons">
+            <button
+              class="btn <%= user.activo ? 'btn-warning' : 'btn-success' %> toggle-active"
+              data-user-id="<%= user.user_id %>"
+              data-active="<%= user.activo %>"
+            >
+              <%= user.activo ? 'Desactivar Usuario' : 'Activar Usuario' %>
+            </button>
+
+            <% if (user.rol === 'usuario') { %>
+            <button
+              class="btn btn-info make-admin"
+              data-user-id="<%= user.user_id %>"
+            >
+              Hacer Administrador
+            </button>
+            <% } else { %>
+            <button
+              class="btn btn-warning remove-admin"
+              data-user-id="<%= user.user_id %>"
+            >
+              Quitar Administrador
+            </button>
+            <% } %>
+          </div>
+        </div>
+        <% } %>
+      </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+      // Toggle activo/inactivo
+      document
+        .querySelector(".toggle-active")
+        ?.addEventListener("click", async function () {
+          const userId = this.getAttribute("data-user-id");
+          const currentActive = this.getAttribute("data-active") === "true";
+
+          if (
+            confirm(
+              `¿Estás seguro de ${
+                currentActive ? "desactivar" : "activar"
+              } este usuario?`
+            )
+          ) {
+            try {
+              const response = await fetch(
+                `/admin/users/${userId}/toggle-active`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({ active: !currentActive }),
+                }
+              );
+
+              const result = await response.json();
+
+              if (result.success) {
+                alert(result.message);
+                window.location.reload();
+              } else {
+                alert(result.message);
+              }
+            } catch (error) {
+              console.error("Error:", error);
+              alert("Error al cambiar estado del usuario");
+            }
+          }
+        });
+
+      // Hacer admin
+      document
+        .querySelector(".make-admin")
+        ?.addEventListener("click", async function () {
+          const userId = this.getAttribute("data-user-id");
+
+          if (confirm("¿Estás seguro de hacer a este usuario administrador?")) {
+            try {
+              const response = await fetch(
+                `/admin/users/${userId}/change-role`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({ role: "admin" }),
+                }
+              );
+
+              const result = await response.json();
+
+              if (result.success) {
+                alert(result.message);
+                window.location.reload();
+              } else {
+                alert(result.message);
+              }
+            } catch (error) {
+              console.error("Error:", error);
+              alert("Error al cambiar rol del usuario");
+            }
+          }
+        });
+
+      // Quitar admin
+      document
+        .querySelector(".remove-admin")
+        ?.addEventListener("click", async function () {
+          const userId = this.getAttribute("data-user-id");
+
+          if (
+            confirm(
+              "¿Estás seguro de quitar permisos de administrador a este usuario?"
+            )
+          ) {
+            try {
+              const response = await fetch(
+                `/admin/users/${userId}/change-role`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({ role: "usuario" }),
+                }
+              );
+
+              const result = await response.json();
+
+              if (result.success) {
+                alert(result.message);
+                window.location.reload();
+              } else {
+                alert(result.message);
+              }
+            } catch (error) {
+              console.error("Error:", error);
+              alert("Error al cambiar rol del usuario");
+            }
+          }
+        });
+    </script>
+  </body>
+</html>

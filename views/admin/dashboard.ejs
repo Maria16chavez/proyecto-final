@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %> - Sakila Films</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <%- include('../partials/header') %> <%- include('../partials/nav', {
+    currentPage: 'admin' }) %>
+
+    <div class="container">
+      <div class="admin-header">
+        <h2>Panel de Administración</h2>
+        <p>Gestión de usuarios del sistema</p>
+      </div>
+
+      <!-- Estadísticas -->
+      <div class="admin-stats">
+        <h3>Estadísticas de Usuarios</h3>
+        <div class="stats-grid">
+          <% if (stats && stats.length > 0) { const latest = stats[0]; %>
+          <div class="stat-card">
+            <h4>Total Usuarios</h4>
+            <div class="stat-number"><%= latest.total || 0 %></div>
+          </div>
+          <div class="stat-card">
+            <h4>Activos</h4>
+            <div class="stat-number"><%= latest.activos || 0 %></div>
+          </div>
+          <div class="stat-card">
+            <h4>Admins</h4>
+            <div class="stat-number"><%= latest.admins || 0 %></div>
+          </div>
+          <div class="stat-card">
+            <h4>Últimos 7 días</h4>
+            <div class="stat-number"><%= stats.length %></div>
+          </div>
+          <% } else { %>
+          <div class="alert alert-info">No hay estadísticas disponibles</div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Búsqueda -->
+      <div class="search-section">
+        <form action="/admin" method="GET" class="search-form">
+          <input
+            type="text"
+            name="search"
+            placeholder="Buscar usuarios por nombre o email..."
+            value="<%= search %>"
+          />
+          <button type="submit" class="btn btn-primary">Buscar</button>
+          <% if (search) { %>
+          <a href="/admin" class="btn">Limpiar</a>
+          <% } %>
+        </form>
+      </div>
+
+      <!-- Tabla de usuarios -->
+      <div class="users-table">
+        <h3>Lista de Usuarios (<%= pagination.totalUsers %>)</h3>
+
+        <% if (users.length === 0) { %>
+        <div class="alert alert-warning">No se encontraron usuarios</div>
+        <% } else { %>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Email</th>
+              <th>Fecha Registro</th>
+              <th>Estado</th>
+              <th>Rol</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach(function(user) { %>
+            <tr>
+              <td><%= user.user_id %></td>
+              <td>
+                <a href="/admin/users/<%= user.user_id %>">
+                  <%= user.nombre %>
+                </a>
+              </td>
+              <td><%= user.email %></td>
+              <td><%= new Date(user.fecha_registro).toLocaleDateString() %></td>
+              <td>
+                <span
+                  class="status-badge <%= user.activo ? 'active' : 'inactive' %>"
+                >
+                  <%= user.activo ? 'Activo' : 'Inactivo' %>
+                </span>
+              </td>
+              <td>
+                <span class="role-badge <%= user.rol %>">
+                  <%= user.rol %>
+                </span>
+              </td>
+              <td class="actions">
+                <% if (user.user_id !== currentUser.id) { %>
+                <button
+                  class="btn btn-sm <%= user.activo ? 'btn-warning' : 'btn-success' %> toggle-active"
+                  data-user-id="<%= user.user_id %>"
+                  data-active="<%= user.activo %>"
+                >
+                  <%= user.activo ? 'Desactivar' : 'Activar' %>
+                </button>
+
+                <% if (user.rol === 'usuario') { %>
+                <button
+                  class="btn btn-sm btn-info make-admin"
+                  data-user-id="<%= user.user_id %>"
+                >
+                  Hacer Admin
+                </button>
+                <% } else { %>
+                <button
+                  class="btn btn-sm btn-warning remove-admin"
+                  data-user-id="<%= user.user_id %>"
+                >
+                  Quitar Admin
+                </button>
+                <% } %> <% } else { %>
+                <span class="text-muted">Tú</span>
+                <% } %>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+
+        <!-- Paginación -->
+        <% if (pagination.totalPages > 1) { %>
+        <div class="pagination">
+          <% if (pagination.hasPrev) { %>
+          <a
+            href="/admin?page=<%= pagination.currentPage - 1 %><%= search ? '&search=' + search : '' %>"
+          >
+            &laquo; Anterior
+          </a>
+          <% } %> <% for (let i = 1; i <= pagination.totalPages; i++) { %> <% if
+          (i === pagination.currentPage) { %>
+          <span class="active"><%= i %></span>
+          <% } else { %>
+          <a
+            href="/admin?page=<%= i %><%= search ? '&search=' + search : '' %>"
+          >
+            <%= i %>
+          </a>
+          <% } %> <% } %> <% if (pagination.hasNext) { %>
+          <a
+            href="/admin?page=<%= pagination.currentPage + 1 %><%= search ? '&search=' + search : '' %>"
+          >
+            Siguiente &raquo;
+          </a>
+          <% } %>
+        </div>
+        <% } %> <% } %>
+      </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+      // Toggle activo/inactivo
+      document.querySelectorAll(".toggle-active").forEach((button) => {
+        button.addEventListener("click", async function () {
+          const userId = this.getAttribute("data-user-id");
+          const currentActive = this.getAttribute("data-active") === "true";
+
+          if (
+            confirm(
+              `¿Estás seguro de ${
+                currentActive ? "desactivar" : "activar"
+              } este usuario?`
+            )
+          ) {
+            try {
+              const response = await fetch(
+                `/admin/users/${userId}/toggle-active`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({ active: !currentActive }),
+                }
+              );
+
+              const result = await response.json();
+
+              if (result.success) {
+                alert(result.message);
+                window.location.reload();
+              } else {
+                alert(result.message);
+              }
+            } catch (error) {
+              console.error("Error:", error);
+              alert("Error al cambiar estado del usuario");
+            }
+          }
+        });
+      });
+
+      // Hacer admin
+      document.querySelectorAll(".make-admin").forEach((button) => {
+        button.addEventListener("click", async function () {
+          const userId = this.getAttribute("data-user-id");
+
+          if (confirm("¿Estás seguro de hacer a este usuario administrador?")) {
+            try {
+              const response = await fetch(
+                `/admin/users/${userId}/change-role`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({ role: "admin" }),
+                }
+              );
+
+              const result = await response.json();
+
+              if (result.success) {
+                alert(result.message);
+                window.location.reload();
+              } else {
+                alert(result.message);
+              }
+            } catch (error) {
+              console.error("Error:", error);
+              alert("Error al cambiar rol del usuario");
+            }
+          }
+        });
+      });
+
+      // Quitar admin
+      document.querySelectorAll(".remove-admin").forEach((button) => {
+        button.addEventListener("click", async function () {
+          const userId = this.getAttribute("data-user-id");
+
+          if (
+            confirm(
+              "¿Estás seguro de quitar permisos de administrador a este usuario?"
+            )
+          ) {
+            try {
+              const response = await fetch(
+                `/admin/users/${userId}/change-role`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({ role: "usuario" }),
+                }
+              );
+
+              const result = await response.json();
+
+              if (result.success) {
+                alert(result.message);
+                window.location.reload();
+              } else {
+                alert(result.message);
+              }
+            } catch (error) {
+              console.error("Error:", error);
+              alert("Error al cambiar rol del usuario");
+            }
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
