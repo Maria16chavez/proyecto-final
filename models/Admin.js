@@ -79,11 +79,23 @@ class Admin {
   }
 
   // Cambiar estado activo/inactivo de usuario
-  static async toggleUserActive(userId, active) {
+  static async toggleUserActive(userId) {
+    // Primero obtenemos el estado actual
+    const [user] = await pool.execute(
+      "SELECT activo FROM usuarios WHERE user_id = ?",
+      [userId]
+    );
+
+    if (user.length === 0) return false;
+
+    const currentStatus = user[0].activo;
+    const newStatus = currentStatus === 1 ? 0 : 1;
+
     const [result] = await pool.execute(
       "UPDATE usuarios SET activo = ? WHERE user_id = ?",
-      [active ? 1 : 0, userId]
+      [newStatus, userId]
     );
+
     return result.affectedRows > 0;
   }
 
