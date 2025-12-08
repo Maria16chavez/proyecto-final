@@ -11,7 +11,7 @@ const filmController = {
       const search = req.query.search || "";
       const category = req.query.category || "";
 
-      console.log("🔍 Filtros aplicados:", { search, category, page, limit }); // Para debug
+      console.log("🔍 Filtros aplicados:", { search, category, page, limit });
 
       let films, total;
 
@@ -48,7 +48,7 @@ const filmController = {
         categories,
         currentPage: page,
         totalPages,
-        totalFilms: total, // Enviar total real
+        totalFilms: total,
         search,
         selectedCategory: category,
         user: req.session.user,
@@ -61,11 +61,11 @@ const filmController = {
       });
     }
   },
-
-  // Mostrar detalles de una película
   showFilm: async (req, res) => {
     try {
       const filmId = req.params.id;
+      console.log("🎬 Obteniendo detalle para ID:", filmId);
+
       const film = await Film.findById(filmId);
 
       if (!film) {
@@ -75,37 +75,57 @@ const filmController = {
         });
       }
 
+      console.log("✅ Datos de película obtenidos:", film.title);
+
       let isFavorite = false;
       if (req.session.user) {
         isFavorite = await Favorite.isFavorite(req.session.user.id, filmId);
       }
 
-      res.render("films/detail", {
-        title: film.title,
-        film,
-        isFavorite,
+      // Datos SEGUROS - sin caracteres especiales
+      const safeFilm = {
+        film_id: film.film_id,
+        title: film.title ? String(film.title) : "",
+        release_year: film.release_year,
+        length: film.length,
+        rating: film.rating ? String(film.rating) : "",
+        rental_rate: film.rental_rate,
+        description: film.description ? String(film.description) : "",
+        category: film.category ? String(film.category) : "",
+        language: film.language ? String(film.language) : "",
+        replacement_cost: film.replacement_cost,
+        special_features: film.special_features
+          ? String(film.special_features)
+          : "",
+        actors: film.actors ? String(film.actors) : "",
+      };
+
+      return res.render("films/detail-safe", {
+        title: safeFilm.title,
+        film: safeFilm,
+        isFavorite: isFavorite,
         user: req.session.user,
       });
     } catch (error) {
-      console.error("Error obteniendo película:", error);
-      res.render("error", {
+      console.error("❌ Error obteniendo película:", error);
+      return res.render("error", {
         title: "Error",
         message: "Error al cargar los detalles de la película",
       });
     }
   },
-
   // Buscar películas
   search: async (req, res) => {
     try {
       const searchTerm = req.query.q;
       const films = await Film.searchByTitle(searchTerm, 20);
-      const total = await Film.countBySearch(searchTerm); // Añadir
+      const total = await Film.countBySearch(searchTerm);
 
       res.json({
         success: true,
         films,
         count: films.length,
+        total: total,
       });
     } catch (error) {
       console.error("Error buscando películas:", error);

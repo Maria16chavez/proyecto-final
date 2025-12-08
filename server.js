@@ -12,7 +12,12 @@ const PORT = process.env.PORT || 3000;
 // Configurar EJS como motor de plantillas
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
+app.set('view cache', false); // ← ESTA LÍNEA ES IMPORTANTE
 
+// Para desarrollo
+if (process.env.NODE_ENV === 'development') {
+    app.disable('view cache');
+}
 // Middlewares básicos
 app.use(cors());
 app.use(express.json());

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %> - Sakila Films</title>
+    <link rel="icon" type="image/png" href="/images/icono.png">
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+      .poster-placeholder {
+        background: #f0f0f0;
+        padding: 2rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        text-align: center;
+        font-size: 2rem;
+        color: #666;
+        border: 2px dashed #ccc;
+      }
+      .film-icon {
+        display: block;
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+      }
+      .heart-icon {
+        color: #e74c3c;
+        margin-right: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <%- include('../partials/header') %> <%- include('../partials/nav',
+    {currentPage: 'films'}) %>
+
+    <div class="container">
+      <a href="/films" class="btn mb-3">&larr; Volver al catalogo</a>
+
+      <div class="film-detail">
+        <div class="film-poster">
+          <h2><%= film.title %></h2>
+
+          <% if (user) { %>
+          <button
+            class="favorite-btn mt-2"
+            data-film-id="<%= film.film_id %>"
+            data-is-favorite="<%= isFavorite ? 'true' : 'false' %>"
+          >
+            <span class="heart-icon"
+              ><%= isFavorite ? '' : '' %></span
+            >
+            <%= isFavorite ? '❤️ Eliminar de favoritos' : '🤍 Agregar a favoritos' %>
+          </button>
+          <% } else { %>
+          <p class="mt-2">
+            <a href="/login">Inicia sesion</a> para agregar a favoritos
+          </p>
+          <% } %>
+        </div>
+
+        <div class="film-info">
+          <div class="meta">
+            <span><strong>Ano:</strong> <%= film.release_year %></span>
+            <span><strong>Duracion:</strong> <%= film.length %> min</span>
+            <span><strong>Clasificacion:</strong> <%= film.rating %></span>
+            <span><strong>Precio:</strong> $<%= film.rental_rate %></span>
+          </div>
+
+          <% if (film.category) { %>
+          <p>
+            <strong>Categoria:</strong>
+            <span class="category"><%= film.category %></span>
+          </p>
+          <% } %> <% if (film.language) { %>
+          <p><strong>Idioma:</strong> <%= film.language %></p>
+          <% } %>
+
+          <div class="description mt-2">
+            <h3>Sinopsis</h3>
+            <p><%= film.description || 'Sin descripcion disponible' %></p>
+          </div>
+
+          <% if (film.special_features) { %>
+          <div class="features mt-2">
+            <h3>Caracteristicas especiales</h3>
+            <ul>
+              <% film.special_features.split(',').forEach(function(feature) { %>
+              <li><%= feature.trim() %></li>
+              <% }) %>
+            </ul>
+          </div>
+          <% } %> <% if (film.actors) { %>
+          <div class="actors mt-2">
+            <h3>Actores</h3>
+            <p><%= film.actors %></p>
+          </div>
+          <% } %>
+
+          <div class="mt-3">
+            <p><strong>ID:</strong> <%= film.film_id %></p>
+            <p>
+              <strong>Costo reemplazo:</strong> $<%= film.replacement_cost %>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".favorite-btn").forEach(function (button) {
+          button.addEventListener("click", async function () {
+            const filmId = this.getAttribute("data-film-id");
+            const isFavorite = this.getAttribute("data-is-favorite") === "true";
+
+            try {
+              const endpoint = isFavorite
+                ? "/favorites/remove/" + filmId
+                : "/favorites/add/" + filmId;
+
+              const method = isFavorite ? "DELETE" : "POST";
+
+              const response = await fetch(endpoint, {
+                method: method,
+                headers: {
+                  "Content-Type": "application/json",
+                },
+              });
+
+              const result = await response.json();
+
+              if (result.success) {
+                const newIsFavorite = !isFavorite;
+                this.setAttribute("data-is-favorite", newIsFavorite.toString());
+                this.querySelector(".heart-icon").textContent = newIsFavorite
+                  ? "CORAZON"
+                  : "CORAZON-VACIO";
+                this.innerHTML =
+                  '<span class="heart-icon">' +
+                  (newIsFavorite ? "❤️" : "🤍") +
+                  "</span> " +
+                  (newIsFavorite
+                    ? "Eliminar de favoritos"
+                    : "Agregar a favoritos");
+                alert(result.message);
+              } else {
+                if (result.message.includes("iniciar sesion")) {
+                  window.location.href = "/login";
+                } else {
+                  alert(result.message);
+                }
+              }
+            } catch (error) {
+              console.error("Error:", error);
+              alert("Error al actualizar favoritos");
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
