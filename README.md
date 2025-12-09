@@ -90,7 +90,7 @@ En la terminal de Visual Studio Code: npm install
 ## 3️⃣ Configurar la BD
 - Instalar o abrir XAMPP/MySQL
 - Importar la BD Sakila
-- Crear las tablas adicionales requeridas (usuarios y favoritos)
+- Crear las tablas adicionales requeridas (DataBase/tablas_extra)
   
 ❗ Archivo de conexión: **/config/database.js/**
 ## 4️⃣ Ejecutar el servidor 
